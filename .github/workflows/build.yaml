@@ -1,0 +1,85 @@
+name: Build and Test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: '1.25.x'
+          cache: true
+
+      - name: Setup gotestsum
+        uses: autero1/action-gotestsum@v2.0.0
+        with:
+          gotestsum_version: "1.8.2"
+
+      - name: Install dependencies
+        run: go mod download
+
+      - name: Build
+        run: go build -v ./...
+
+      - name: Test
+        run: |
+          mkdir .results
+          gotestsum \
+            --junitfile .results/results.xml \
+            --jsonfile .results/results.json \
+            --format testname \
+            -- -tags e2e -coverprofile=.results/cover.out ./...
+
+      - name: Test Summary
+        uses: test-summary/action@v2
+        with:
+          paths: ".results/results.xml"
+        if: always()
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v5
+        with:
+          name: results.xml
+          path: ./.results/results.xml
+        if: always()
+
+      - name: Upload test coverage
+        uses: actions/upload-artifact@v5
+        with:
+          name: cover.out
+          path: ./.results/cover.out
+        if: always()
+
+      - name: Upload Go test results json
+        uses: actions/upload-artifact@v5
+        with:
+          name: results.json
+          path: ./.results/results.json
+
+  lint_go:
+    name: lint go
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.25.x'
+      - uses: actions/checkout@v6
+      - name: Install dependencies
+        run: go mod download
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.7.2
+          args: --timeout=10m
+
