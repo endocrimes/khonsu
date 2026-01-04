@@ -1,0 +1,56 @@
+version: "2"
+
+linters:
+  default: none
+
+  enable:
+    - asciicheck
+    - bidichk
+    - bodyclose
+    - canonicalheader
+    - contextcheck
+    - copyloopvar
+    - durationcheck
+    - embeddedstructfieldcheck
+    - errcheck
+    - errchkjson
+    - errname
+    - errorlint
+    - exptostd
+    - fatcontext
+    - gocheckcompilerdirectives
+    - gochecknoglobals
+    - gochecksumtype
+    - gocritic
+    - gosec
+    - govet
+    - iface
+    - ineffassign
+    - intrange
+    - iotamixing
+    - lll
+    - misspell
+    - modernize
+    - nilnil
+    - nilnesserr
+    - paralleltest
+    - predeclared
+    - prealloc
+    - perfsprint
+    - protogetter
+    - revive
+    - rowserrcheck
+    - staticcheck
+    - tagalign
+    - testifylint
+    - unconvert
+    - unparam
+    - unqueryvet
+    - unused
+    - usestdlibvars
+    - usetesting
+
+  settings:
+    cyclop:
+      max-complexity: 12
+      package-average: 0.5
